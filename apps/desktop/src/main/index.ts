@@ -8,7 +8,7 @@ function createWindow(): void {
     height: 760,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#0f1116',
+    backgroundColor: '#f8f8f8',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,

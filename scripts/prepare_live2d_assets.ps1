@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $sourceRoot = if ($env:VOB_LIVE2D_SOURCE) { $env:VOB_LIVE2D_SOURCE } else { 'C:\Users\chen\Desktop\07_Games\SenrenBanka\live2d_murasame_work\cubism_a_v1\outfits' }
-$targetRoot = Join-Path $projectRoot 'apps\desktop\public\live2d\murasame'
+$targetRoot = Join-Path $projectRoot 'apps\desktop\public\live2d-samples\murasame'
 
 if (-not (Test-Path $sourceRoot -PathType Container)) { throw "Live2D source directory not found: $sourceRoot" }
 New-Item -ItemType Directory -Path $targetRoot -Force | Out-Null

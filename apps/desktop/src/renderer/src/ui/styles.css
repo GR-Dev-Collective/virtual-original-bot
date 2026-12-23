@@ -1,14 +1,26 @@
+/* ------------------------------------------------------------------
+ * Neo-Brutalist 视觉基调参考 PingGuoMiaoMiao.github.io/global.css：
+ * 粗黑边框、硬阴影、高对比色块；字体改用系统离线字体，避免 CSP 外部请求。
+ * ------------------------------------------------------------------ */
 :root {
-  color-scheme: dark;
-  --bg: #0f1116;
-  --panel: #171a21;
-  --panel-strong: #1f2330;
-  --border: #262b36;
-  --text: #e6e9f0;
-  --muted: #8b93a7;
-  --accent: #6ea8fe;
-  --ok: #4ade80;
-  --warn: #fbbf24;
+  --neo-black: #0f0f0f;
+  --neo-white: #ffffff;
+  --neo-gray-100: #f8f8f8;
+  --neo-gray-300: #dcdcdc;
+  --neo-gray-500: #8c8c8c;
+  --neo-gray-700: #3a3a3a;
+  --neo-primary: #f8d347;
+  --neo-primary-dark: #d4a514;
+  --neo-accent-pink: #ff6b6b;
+  --neo-accent-cyan: #00c2ff;
+  --neo-success: #10b981;
+  --neo-error: #ef4444;
+  --neo-shadow: 6px 6px 0 var(--neo-black);
+  --neo-transition: 0.2s ease;
+  --gradient: linear-gradient(120deg, #bd34fe, #e0321b 30%, #41d1ff 60%);
+  --radius: 14px;
+  --font-mono: 'Roboto Mono', 'Cascadia Mono', Consolas, 'Microsoft YaHei', monospace;
+  --font-display: 'Bebas Neue', Impact, 'Arial Black', 'Microsoft YaHei', sans-serif;
 }
 
 * {
@@ -17,246 +29,875 @@
 
 html,
 body {
-  height: 100%;
   margin: 0;
+  min-height: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  color: var(--neo-black);
+  background-color: var(--neo-gray-100);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
+a {
+  color: inherit;
+  font-weight: 700;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+/* ------------------------------------------------------------------
+ * 背景轮播（对应参考 BackgroundCarousel）
+ * ------------------------------------------------------------------ */
+.carousel {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+  background: linear-gradient(135deg, #f8f8f8, #f1e6c9);
+}
+
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  filter: brightness(0.92) saturate(1.05) blur(1px);
+  will-change: opacity;
+}
+
+.carousel-slide.active {
+  opacity: 1;
+}
+
+.carousel-slide .text {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+  letter-spacing: 0.12em;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 248, 248, 0.84);
+  pointer-events: none;
+}
+
+html.hide-carousel .carousel {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+ * 整体骨架 / Header / Footer（对应参考 BaseLayout + Header + Footer）
+ * ------------------------------------------------------------------ */
 .shell {
+  position: relative;
+  z-index: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  height: 100vh;
 }
 
-.topbar {
+.neo-header {
+  padding: 0.75rem;
+}
+
+.neo-nav-container {
+  max-width: 1180px;
+  margin: 0 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  color: var(--neo-white);
+  background-color: var(--neo-black);
+  border: 4px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 rgba(15, 15, 15, 0.35);
 }
 
-.brand {
+.neo-nav-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.7rem;
+  min-width: 0;
 }
 
-.brand__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 auto;
+  color: var(--neo-black);
+  background: var(--gradient);
+  border: 3px solid var(--neo-white);
+  border-radius: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: rotate(-4deg);
 }
 
-.brand h1 {
+.logo-text {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  color: #86c7df;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
-.status {
-  padding: 3px 10px;
+.brand-subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--neo-gray-300);
+  font-size: 0.72rem;
+}
+
+.topbar-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status,
+.character-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.15rem 0.7rem;
+  border: 2px solid var(--neo-white);
   border-radius: 999px;
-  border: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.status--online {
-  color: var(--ok);
-  border-color: rgb(74 222 128 / 40%);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .status--connecting {
-  color: var(--warn);
-  border-color: rgb(251 191 36 / 40%);
+  color: var(--neo-black);
+  background: var(--neo-primary);
+}
+
+.status--online {
+  color: var(--neo-black);
+  background: var(--neo-success);
 }
 
 .status--offline {
-  color: #f87171;
-  border-color: rgb(248 113 113 / 40%);
+  color: var(--neo-white);
+  background: var(--neo-error);
 }
 
-.workspace {
-  flex: 1;
-  min-height: 0;
+.character-status--idle {
+  color: var(--neo-black);
+  background: var(--neo-white);
+}
+
+.character-status--thinking {
+  color: var(--neo-black);
+  background: var(--neo-primary);
+}
+
+.character-status--speaking {
+  color: var(--neo-black);
+  background: var(--neo-accent-cyan);
+}
+
+.character-status--offline {
+  color: var(--neo-white);
+  background: var(--neo-gray-700);
+}
+
+/* ------------------------------------------------------------------
+ * 主内容区：左对话 + 右 Live2D 舞台（参考页面 Live2D 浮层的桌面端适配）
+ * ------------------------------------------------------------------ */
+.container.workspace {
+  width: calc(100% - 2rem);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.35rem 0 1rem;
   display: grid;
-  grid-template-columns: minmax(260px, 34%) 1fr;
-}
-
-.character-panel {
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-  border-right: 1px solid var(--border);
-  background: radial-gradient(circle at 50% 35%, #263653 0%, var(--bg) 70%);
-}
-
-#live2d-canvas {
-  display: block;
-  width: 100%;
-  height: calc(100% - 52px);
-}
-
-#live2d-status {
-  position: absolute;
-  left: 14px;
-  bottom: 66px;
-  max-width: calc(100% - 28px);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.live2d-label {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.character-panel__controls {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  display: flex;
-  gap: 8px;
-}
-
-.character-panel__controls button,
-.character-panel__controls select {
-  min-width: 0;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-}
-
-.character-panel__controls select {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 1rem;
+  align-items: stretch;
   flex: 1;
 }
 
-.messages {
-  min-width: 0;
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
+.neo-brutalist {
+  background-color: var(--neo-white);
+  border: 4px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: var(--neo-shadow);
+}
+
+.chat-card,
+.character-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  min-height: 0;
+  height: clamp(520px, calc(100vh - 190px), 700px);
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 3px solid var(--neo-black);
+}
+
+.card-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.card-head p {
+  margin: 0.25rem 0 0;
+  color: var(--neo-gray-700);
+  font-size: 0.75rem;
+}
+
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.1rem 0.65rem;
+  color: var(--neo-black);
+  background: var(--neo-primary);
+  border: 2px solid var(--neo-black);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* 对话记录 */
+.messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.15rem 0.2rem 0.5rem 0.15rem;
+  overflow-y: auto;
 }
 
 .message {
   display: flex;
+  line-height: 1.5;
 }
 
 .message--user {
   justify-content: flex-end;
 }
 
-.message--agent,
-.message--system {
+.message--agent {
   justify-content: flex-start;
+}
+
+.message--system {
+  justify-content: center;
 }
 
 .message__bubble {
   margin: 0;
-  max-width: 68%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  line-height: 1.6;
+  max-width: 86%;
+  padding: 0.5rem 0.8rem;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--neo-black);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
-  word-break: break-word;
+  user-select: text;
 }
 
 .message--user .message__bubble {
-  background: var(--accent);
-  color: #0b1020;
-  border-bottom-right-radius: 4px;
+  background: var(--neo-primary);
 }
 
 .message--agent .message__bubble {
-  background: var(--panel-strong);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 4px;
+  background: var(--neo-white);
 }
 
 .message--system .message__bubble {
-  background: transparent;
-  border: 1px dashed var(--border);
-  color: var(--muted);
-  font-size: 12px;
-  max-width: 100%;
+  max-width: 95%;
+  padding: 0.3rem 0.7rem;
+  color: var(--neo-gray-700);
+  background: var(--neo-gray-100);
+  border-width: 2px;
+  border-style: dashed;
+  box-shadow: none;
+  font-size: 0.74rem;
+  text-align: center;
 }
 
+/* 输入区 */
 .composer {
   display: flex;
-  gap: 10px;
-  padding: 14px 20px 18px;
-  border-top: 1px solid var(--border);
-  background: var(--panel);
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: stretch;
+  padding-top: 0.7rem;
+  margin-top: 0.2rem;
+  border-top: 3px solid var(--neo-black);
 }
 
 .composer__input {
-  flex: 1;
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
+  flex: 1 1 240px;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.7rem;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: var(--radius);
   outline: none;
 }
 
 .composer__input:focus {
-  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--neo-accent-cyan);
+}
+
+.composer button,
+.settings-panel button {
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--neo-black);
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform var(--neo-transition), box-shadow var(--neo-transition);
+}
+
+.composer button:hover,
+.settings-panel button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--neo-black);
+}
+
+.composer button:active,
+.settings-panel button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--neo-black);
+}
+
+.composer button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .composer__send {
-  padding: 11px 22px;
-  border-radius: 10px;
-  border: none;
-  background: var(--accent);
-  color: #0b1020;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  background: var(--neo-primary) !important;
 }
 
-.composer__send:hover,
-.composer__record:hover,
-.composer__stop:hover {
-  filter: brightness(1.08);
+.composer__record {
+  background: var(--neo-accent-pink) !important;
 }
 
-.composer__record,
+.composer__record[data-recording='true'] {
+  color: var(--neo-white);
+  background: var(--neo-black) !important;
+}
+
 .composer__stop {
-  padding: 11px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--panel-strong);
-  color: var(--text);
-  font: inherit;
+  background: var(--neo-white) !important;
+}
+
+/* ------------------------------------------------------------------
+ * Live2D 舞台 / 气泡 / 控件（参考 Live2D.astro 的适配）
+ * ------------------------------------------------------------------ */
+.character-card__head {
+  align-items: center;
+}
+
+.live2d-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.1rem 0.65rem;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 2px solid var(--neo-black);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.live2d-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 3px solid var(--neo-black);
+  border-radius: calc(var(--radius) * 0.65);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.86), transparent 58%),
+    linear-gradient(180deg, rgba(248, 211, 71, 0.18), rgba(189, 52, 254, 0.1));
+}
+
+.live2d-container {
+  position: absolute;
+  top: 142px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: opacity var(--neo-transition), transform var(--neo-transition);
+}
+
+.live2d-container.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+#live2d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+/* 回复/介绍气泡：贴近角色，替代博客 Greeting 的简单标题。 */
+.live2d-bubble {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  width: min(88%, 390px);
+  max-height: 118px;
+  z-index: 6;
+  padding: 0.65rem 0.9rem 0.75rem;
+  overflow-y: auto;
+  background: var(--neo-white);
+  border: 4px solid var(--neo-black);
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow: 5px 5px 0 var(--neo-black);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  transition: opacity var(--neo-transition), transform var(--neo-transition);
+  pointer-events: auto;
+}
+
+.live2d-bubble[hidden] {
+  display: none;
+}
+
+.live2d-bubble.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.live2d-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 15px solid var(--neo-black);
+}
+
+.live2d-bubble__speaker {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  color: var(--neo-white);
+  background: var(--neo-black);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.live2d-bubble__text {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.live2d-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translateX(-50%);
+}
+
+.live2d-icon-btn,
+.live2d-pill-btn {
+  min-height: 2.25rem;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--neo-black);
   cursor: pointer;
+  font-weight: 700;
+  transition: transform var(--neo-transition), box-shadow var(--neo-transition);
 }
 
-.composer__record[data-recording="true"] {
-  background: #7f1d1d;
-  border-color: #ef4444;
+.live2d-icon-btn {
+  width: 2.25rem;
+  padding: 0;
+  font-size: 1.05rem;
 }
 
-.composer__record:disabled,
-.composer__stop:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.live2d-pill-btn {
+  padding: 0 0.8rem;
+  font-size: 0.78rem;
+}
+
+.live2d-icon-btn:hover,
+.live2d-pill-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--neo-black);
+}
+
+.live2d-icon-btn:active,
+.live2d-pill-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--neo-black);
+}
+
+.live2d-expression-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.45rem 0 0.65rem;
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--neo-black);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.live2d-expression-field[hidden] {
+  display: none;
+}
+
+.live2d-expression-field select {
+  max-width: 7rem;
+  padding: 0.2rem;
+  background: var(--neo-gray-100);
+  border: 2px solid var(--neo-black);
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
+
+/* 动作面板：参考仓库的 1–10 号动作按钮 */
+.live2d-motion-panel {
+  position: absolute;
+  top: 152px;
+  right: 0.65rem;
+  z-index: 9;
+  width: 112px;
+  padding: 0.6rem;
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--neo-black);
+}
+
+.live2d-motion-panel[hidden] {
+  display: none;
+}
+
+.motion-panel-header {
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
+  border-bottom: 2px solid var(--neo-black);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.motion-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem;
+}
+
+.motion-btn {
+  min-height: 1.95rem;
+  padding: 0;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 2px solid var(--neo-black);
+  border-radius: 0.4rem;
+  box-shadow: 2px 2px 0 var(--neo-black);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: transform var(--neo-transition), box-shadow var(--neo-transition);
+}
+
+.motion-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--neo-black);
+}
+
+.motion-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--neo-black);
+}
+
+.motion-btn.playing {
+  color: var(--neo-white);
+  background: var(--neo-black);
+}
+
+.live2d-hint {
+  margin: 0.5rem 0 0;
+  color: var(--neo-gray-700);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------
+ * Footer / 设置面板（对应参考 Footer + SettingsPanel）
+ * ------------------------------------------------------------------ */
+.neo-footer {
+  padding: 1.1rem 1rem 1.25rem;
+  margin-top: auto;
+  background: rgba(248, 248, 248, 0.93);
+  border-top: 4px solid var(--neo-black);
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.neo-footer p {
+  margin: 0 0 0.25rem;
+}
+
+.neo-footer small {
+  color: var(--neo-gray-700);
+}
+
+.neo-footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.settings-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--neo-black);
+  background: var(--neo-white);
+  border: 3px solid var(--neo-black);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--neo-black);
+  cursor: pointer;
+  font-size: 1.15rem;
+  transition: transform var(--neo-transition), box-shadow var(--neo-transition);
+}
+
+.settings-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--neo-black);
+}
+
+.settings-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  z-index: 61;
+  width: 290px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.9rem;
+  background: var(--neo-white);
+  border: 4px solid var(--neo-black);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--neo-black);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-panel .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.settings-panel .row:last-child {
+  margin-bottom: 0;
+}
+
+.settings-panel .row-end {
+  justify-content: flex-end;
+}
+
+.settings-panel label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.settings-panel select,
+.settings-panel input[type='range'] {
+  width: 150px;
+  max-width: 55%;
+}
+
+.settings-panel select {
+  padding: 0.3rem;
+  background: var(--neo-gray-100);
+  border: 2px solid var(--neo-black);
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.settings-panel .row-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.settings-panel .row-check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--neo-black);
+}
+
+.settings-panel #closeSettings {
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  font-size: 0.75rem;
+}
+
+/* ------------------------------------------------------------------
+ * 响应式
+ * ------------------------------------------------------------------ */
+@media (max-width: 980px) {
+  .container.workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .character-card {
+    order: -1;
+    height: auto;
+    min-height: 500px;
+  }
+
+  .chat-card {
+    height: clamp(420px, 64vh, 620px);
+  }
+
+  .live2d-stage {
+    min-height: 370px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container.workspace {
+    width: calc(100% - 1rem);
+    gap: 0.75rem;
+  }
+
+  .neo-header {
+    padding: 0.5rem;
+  }
+
+  .neo-nav-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topbar-status {
+    width: 100%;
+  }
+
+  .composer__input {
+    flex-basis: 100%;
+  }
+
+  .live2d-bubble {
+    width: 92%;
+    max-height: 34%;
+  }
+
+  .carousel-slide .text {
+    display: none;
+  }
+
+  .settings-btn {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .settings-panel {
+    right: 12px;
+    bottom: 74px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-slide,
+  .live2d-bubble,
+  .live2d-container,
+  .composer button,
+  .live2d-icon-btn,
+  .live2d-pill-btn,
+  .motion-btn {
+    transition: none;
+  }
 }

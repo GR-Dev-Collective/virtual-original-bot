@@ -2,43 +2,39 @@ import './ui/styles.css'
 
 import { AudioPlayer } from './audio/player'
 import { AudioRecorder } from './audio/recorder'
-import { Live2DController } from './live2d/controller'
+import { INTRO_MESSAGE } from './config/character'
+import { initLive2D } from './live2d/client'
 import { ControlClient } from './transport/control-client'
+import { initBackgroundCarousel } from './ui/background'
+import { createBubbleView } from './ui/bubble'
 import { createChatView } from './ui/chat'
+import { initSettingsPanel } from './ui/settings'
+import { optionalElement } from './utils/dom'
 
 const DEFAULT_CONTROL_URL = 'ws://127.0.0.1:8090/ws/control'
 
+type CharacterState = 'idle' | 'thinking' | 'speaking' | 'offline'
+
+// 参考仓库页面初始化顺序：背景轮播 → 设置面板 → 页面主体与 Live2D。
+initBackgroundCarousel()
+initSettingsPanel()
+
 const chat = createChatView()
+const bubble = createBubbleView()
 const player = new AudioPlayer()
 const recorder = new AudioRecorder()
-const live2d = new Live2DController()
-const live2dCanvas = document.getElementById('live2d-canvas') as HTMLCanvasElement
-const live2dStatus = document.getElementById('live2d-status') as HTMLElement
-const live2dExpression = document.getElementById('live2d-expression') as HTMLSelectElement
-const live2dMotion = document.getElementById('live2d-motion') as HTMLButtonElement
+const live2d = initLive2D()
+const characterStatus = optionalElement<HTMLElement>('character-status')
 
-void live2d.mount(live2dCanvas).then(() => {
-  live2dStatus.textContent = 'Mao PRO 示例模型已加载'
-}).catch((error: unknown) => {
-  live2dStatus.textContent = `Live2D 加载失败：${error instanceof Error ? error.message : String(error)}`
-})
+function setCharacterStatus(state: CharacterState, label: string): void {
+  if (!characterStatus) return
+  characterStatus.className = `character-status character-status--${state}`
+  characterStatus.textContent = label
+}
 
-live2dMotion.addEventListener('click', () => {
-  void live2d.playExampleMotion().then((played) => {
-    live2dStatus.textContent = played ? '示例动作已播放' : '示例动作未能启动'
-  }).catch((error: unknown) => {
-    live2dStatus.textContent = `动作播放失败：${error instanceof Error ? error.message : String(error)}`
-  })
-})
-
-live2dExpression.addEventListener('change', () => {
-  if (!live2dExpression.value) return
-  void live2d.setExpression(live2dExpression.value).then((applied) => {
-    live2dStatus.textContent = applied ? `表情 ${live2dExpression.value} 已应用` : '表情未能应用'
-  }).catch((error: unknown) => {
-    live2dStatus.textContent = `表情应用失败：${error instanceof Error ? error.message : String(error)}`
-  })
-})
+// 参考仓库的 Greeting 这里改为 Live2D 舞台上的展示气泡：先显示角色介绍。
+bubble.show(INTRO_MESSAGE)
+setCharacterStatus('idle', '空闲')
 
 const controlUrl = window.vob?.controlUrl
 if (!controlUrl) {
@@ -48,29 +44,43 @@ if (!controlUrl) {
 const client = new ControlClient(controlUrl ?? DEFAULT_CONTROL_URL, {
   onStatus: (status) => {
     chat.setStatus(status)
+    if (status === 'offline') {
+      live2d.setSpeaking(false)
+      setCharacterStatus('offline', '离线')
+    } else if (status === 'online') {
+      setCharacterStatus('idle', '空闲')
+    }
   },
   onSessionReady: (payload) => {
     chat.appendMessage('system', `会话已建立：${payload.session_id.slice(0, 8)}`)
   },
   onAgentText: (payload) => {
     chat.appendMessage('agent', payload.text)
+    bubble.show(payload.text)
+    setCharacterStatus('thinking', '准备语音…')
   },
   onTtsStarted: () => {
     chat.appendMessage('system', '正在生成语音…')
+    setCharacterStatus('thinking', '生成语音…')
   },
   onTtsReady: (payload) => {
     const baseUrl = (controlUrl ?? DEFAULT_CONTROL_URL).replace(/^ws/, 'http').replace(/\/ws\/control$/, '')
     player.play(payload.tts_id, new URL(payload.audio_url, `${baseUrl}/`).toString(), {
-      onStarted: () => live2d.setSpeaking(true),
+      onStarted: () => {
+        live2d.setSpeaking(true)
+        setCharacterStatus('speaking', '说话中')
+      },
       onEnded: () => {
         chat.setAudioPlaying(false)
         live2d.setSpeaking(false)
+        setCharacterStatus('idle', '空闲')
       },
       onError: () => {
         chat.setAudioPlaying(false)
         live2d.setSpeaking(false)
+        setCharacterStatus('idle', '空闲')
         chat.appendMessage('system', '语音播放失败。')
-      }
+      },
     })
     chat.setAudioPlaying(true)
   },
@@ -78,15 +88,18 @@ const client = new ControlClient(controlUrl ?? DEFAULT_CONTROL_URL, {
     player.stop()
     live2d.setSpeaking(false)
     chat.setAudioPlaying(false)
+    setCharacterStatus('idle', '空闲')
   },
   onError: (payload) => {
     chat.setAudioPlaying(false)
     live2d.setSpeaking(false)
+    setCharacterStatus('idle', '空闲')
     chat.appendMessage('system', `错误 ${payload.code}：${payload.message}`)
-  }
+  },
 })
 
 chat.onSend((text) => {
+  setCharacterStatus('thinking', '思考中')
   client.sendUserText(text)
 })
 
@@ -97,6 +110,7 @@ chat.onStopAudio(() => {
     client.sendTtsCancel(ttsId)
   }
   chat.setAudioPlaying(false)
+  setCharacterStatus('idle', '空闲')
 })
 
 chat.onRecord(async (recording) => {
@@ -118,6 +132,7 @@ chat.onRecord(async (recording) => {
     if (!response.ok) throw new Error(`ASR HTTP ${response.status}`)
     const result = (await response.json()) as { text: string }
     chat.appendMessage('user', result.text)
+    setCharacterStatus('thinking', '思考中')
     client.sendUserText(result.text)
   } catch (error) {
     chat.setRecording(false)

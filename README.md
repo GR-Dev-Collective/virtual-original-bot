@@ -4,7 +4,7 @@
 
 项目目标是让虚拟角色能够通过文本、语音和视觉输入理解用户，并通过语音、Live2D 表情、情绪状态和可控动作进行反馈。
 
-项目处于桌面原型阶段。基础通信、Ollama 对话、GPT-SoVITS TTS、ASR 接口和 Live2D 本地验证界面已接入；第二阶段的 Electron 语音播放/取消验收仍在进行。
+项目处于桌面原型阶段。基础通信、Ollama 对话、GPT-SoVITS TTS、ASR 接口、Live2D Hiyori Pro 页面（按 [PingGuoMiaoMiao.github.io](https://github.com/PingGuoMiaoMiao/PingGuoMiaoMiao.github.io) 的 Live2D 方案对齐）和 Live2D 回复气泡已接入；Electron 语音播放/取消的最终人工验收仍在进行。
 
 ## 当前状态
 
@@ -16,7 +16,9 @@
 - GPT-SoVITS TTS Adapter、音频资源接口和 TTS 生命周期事件
 - Electron 文本聊天、TTS 播放、停止语音和单次录音按钮
 - faster-whisper ASR HTTP 接口：`POST /asr`
-- Live2D Cubism 渲染、Mao PRO 示例动作/表情验证控件和 TTS 期间的口型状态代码
+- Live2D Cubism 5 + pixi-live2d-display（Cubism4 入口）：参考仓库的公开资源目录与页面组织，默认 Hiyori Pro 样例模型；1–10 动作面板、显示切换、眼神跟随、拖拽、双击缩放
+- Live2D 舞台回复气泡：角色介绍与最新 `agent.text` 回复在角色旁的气泡显示；左侧消息列表保留作对话记录
+- 背景轮播、主题渐变/圆角/隐藏背景设置（`site-settings`，适配自参考仓库的 `BackgroundCarousel` / `SettingsPanel`）
 - 共享控制协议：`shared/contracts/`
 
 当前已接入并通过接口检查的流程：
@@ -26,13 +28,13 @@
 音频上传 → faster-whisper → Ollama → GPT-SoVITS → 音频资源接口
 ```
 
-ASR 需要本地存在 `ASR_MODEL_PATH` 指向的 faster-whisper 模型。Mao PRO 仅用于临时验证 Live2D 加载、动作和表情；Agent 设定与语音仍是丛雨。Mao 模型文件及 Cubism Core 放在被 Git 忽略的 `apps/desktop/public/live2d/mao/`，不随仓库分发。模型要求 moc3 版本 5，需在该目录提供兼容 Core；当前本机验证使用 Core 5.1.0。使用模型前需遵守压缩包中的 Live2D Free Material License Agreement 和 Terms of Use；Core 也受 Live2D SDK 许可条款约束。
+ASR 需要本地存在 `ASR_MODEL_PATH` 指向的 faster-whisper 模型。Live2D 默认模型 Hiyori Pro 的 Cubism Core、模型与背景资源随仓库提交在 `apps/desktop/public/cubism-sdk/`、`apps/desktop/public/live2d-samples/hiyori_pro_en/` 和 `apps/desktop/public/backgrounds/`，可直接运行；Agent 设定与语音仍是丛雨。旧的 Mao PRO 素材保留为本地可选项（`public/live2d/mao/`，被 `.gitignore` 忽略，不随仓库分发），通过 `VITE_VOB_LIVE2D_MODEL=mao` 切换。参考方案与差异见 [docs/live2d-reference-alignment.md](docs/live2d-reference-alignment.md)。使用模型前需遵守 Live2D Free Material License Agreement / Terms of Use；Cubism Core 受 Live2D SDK 许可条款约束。
 
-桌面端自动播放、停止/取消与说话时 `ParamA` 的实际联动尚未在 Electron 窗口中完成验收。浏览器页面检查中，浏览器容器拒绝了延迟到达的自动播放请求；Electron 窗口已设置 `no-user-gesture-required` 播放策略，仍需在应用窗口确认播放结果。
+渲染器 CSP 已允许本机 FastAPI 的 `fetch` 与媒体播放，后端也增加了仅用于本地跨端口调用的 CORS 中间件；Electron 窗口已验证 Hiyori 加载、气泡、动作面板与设置面板。接到真实 GPT-SoVITS 后，桌面端自动播放、停止/取消与口型联动仍需在应用窗口做最终人工验收。
 
 当前 ASR 默认使用 CPU `int8`，不依赖主机上的 CUDA 动态库。需要 GPU 时，可通过 `ASR_DEVICE` 和 `ASR_COMPUTE_TYPE` 配置；Windows GPU 推理还需要安装 CUDA 12.x 与对应的 cuDNN。
 
-尚未实现 VAD、实时音频流、丛雨专属 Live2D 资源、情绪状态、Vision、Memory 和 Action Controller。
+已实现的 Live2D 交互以参考仓库为基础：动作面板、显示切换、鼠标眼神跟随、拖拽、双击缩放和朗读口型；尚未实现 VAD、实时音频流、丛雨专属 Live2D 资源、情绪驱动的表情/动作、真实音频振幅口型、Vision、Memory 和 Action Controller。
 
 ## 技术栈
 
@@ -55,9 +57,20 @@ ASR 需要本地存在 `ASR_MODEL_PATH` 指向的 faster-whisper 模型。Mao PR
 ```text
 virtual-original-bot/
 ├─ apps/desktop/                 # Electron 桌面端（electron-vite）
+│  ├─ public/
+│  │  ├─ cubism-sdk/             # Cubism Core（来自参考仓库）
+│  │  ├─ live2d-samples/         # hiyori_pro_en 样例模型（动作/纹理/表情）
+│  │  └─ backgrounds/            # 背景轮播图片（来自参考仓库）
 │  ├─ src/main/                  # 主进程：窗口与生命周期
 │  ├─ src/preload/               # contextBridge 安全桥
-│  └─ src/renderer/              # 界面、控制通道客户端、音频和 Live2D 渲染
+│  └─ src/renderer/
+│     ├─ index.html              # 页头/对话/角色舞台/设置面板结构
+│     └─ src/
+│        ├─ config/              # live2d / backgrounds / character 配置
+│        ├─ live2d/              # client.ts（页面绑定）+ controller.ts（PIXI/模型/交互）
+│        ├─ ui/                  # chat / bubble / background / settings / styles
+│        ├─ audio/               # 播放与录音
+│        └─ transport/           # 控制通道协议与客户端
 │
 ├─ backend/                      # FastAPI 后端
 │  ├─ app/
@@ -75,6 +88,7 @@ virtual-original-bot/
 ├─ shared/contracts/             # 前后端共享协议（schema + 说明）
 ├─ docker/gpt-sovits/            # GPT-SoVITS 推理服务
 ├─ docs/                         # 规划：架构与设计文档
+│  └─ live2d-reference-alignment.md  # 本次参考方案对齐与差异说明
 ├─ scripts/                      # 规划：启动、检查和构建脚本
 ├─ .gitignore
 ├─ LICENSE
@@ -116,7 +130,9 @@ npm install
 npm run dev
 ```
 
-窗口底部输入文本并回车，后端会回一条 `agent.text`。后端地址可用 `VOB_CONTROL_URL` 环境变量覆盖。
+窗口左侧输入文本或录音，后端返回 `agent.text`；回复会显示在右侧 Live2D 舞台的气泡里，并保留在左侧对话记录中。后端地址可用 `VOB_CONTROL_URL` 环境变量覆盖。
+
+Live2D 默认加载 `public/live2d-samples/hiyori_pro_en/runtime/hiyori_pro_t11.model3.json`，动作面板 1–10 与 Hiyori 的 `Idle/Flick/Tap` 等动作组对应；模型可通过 `VITE_VOB_LIVE2D_MODEL` 覆盖（见 `apps/desktop/.env.example`）。背景轮播、主题色、圆角和“隐藏背景轮播”在右下角 ⚙️ 设置面板中调整并自动保存到 `localStorage["site-settings"]`。
 
 ### GPT-SoVITS 推理服务
 
@@ -326,9 +342,10 @@ shared/
 
 ### Phase 3：角色表现
 
-- Live2D 渲染、示例动作/表情控件已接入；当前使用 Mao PRO 示例模型完成加载与控件验证
-- TTS 期间的 `ParamA` 口型状态代码已接入，待 Electron 音频播放验收
-- 丛雨专属 Live2D 资源、正式表情映射和自然口型同步仍待完成
+- Live2D 页面已按参考仓库方案对齐：Hiyori Pro 样例（Cubism Core/模型/背景资源随仓库提交），动作面板 1–10、显示切换、眼神跟随、拖拽、双击缩放；Mao 为可选本地素材
+- TTS 期间使用 LipSync 参数（Hiyori：`ParamMouthOpenY`；Mao：`ParamA`）驱动口型；真实音频播放仍需最终验收
+- 角色介绍与最新回复在 Live2D 舞台气泡中显示；左侧消息列表保留为对话记录
+- 丛雨专属 Live2D 资源、情绪映射和真实振幅口型仍待完成
 - 情绪状态
 - 用户打断
 - 字幕显示
